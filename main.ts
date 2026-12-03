@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // One Emoji for Your Wallet Today — the entry is a single emoji.
 //
@@ -34,6 +34,13 @@ if (!singleEmoji.test(EMOJI)) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(`${outDir}/entry.txt`, EMOJI, "utf8");
+
+// Read-back verification: the file on disk must be byte-identical to the
+// single emoji, with no trailing newline added by the writer.
+const written = readFileSync(`${outDir}/entry.txt`, "utf8");
+if (written !== EMOJI) {
+  throw new Error("entry.txt does not match the entry emoji");
+}
 
 // Also mirror it next to the program so a local run can be eyeballed
 // without the sandbox output directory.
